@@ -1,0 +1,20 @@
+set interfaces ge-0/0 unit 0 family inet address 203.0.113.1
+set security zones security-zone untrust interfaces ge-0/0
+set interfaces ge-0/1 unit 0 family inet address 192.168.1.1
+set security zones security-zone trust interfaces ge-0/1
+
+set security address-book global address WEB-SERVER 192.168.1.10/32
+set security address-book global address DB-SERVER 192.168.1.20/32
+set security address-book global address APP-SERVER 192.168.1.30/32
+
+set security address-book global address-set INTERNAL-SERVERS 192.168.1.10
+set security address-book global address-set INTERNAL-SERVERS 192.168.1.20
+set security address-book global address-set INTERNAL-SERVERS 192.168.1.30
+
+set security policies from-zone untrust to-zone trust policy OUTSIDE-IN match source-address any destination-address 192.168.1.10 application junos-http
+set security policies from-zone untrust to-zone trust policy OUTSIDE-IN match source-address any destination-address 192.168.1.10 application junos-https
+set security policies from-zone untrust to-zone trust policy OUTSIDE-IN match source-address any destination-address 192.168.1.30 application junos-ssh
+set security policies from-zone untrust to-zone trust policy OUTSIDE-IN match source-address any destination-address 192.168.1.20 application junos-icmp
+
+set routing-options static route 0.0.0.0/0 next-hop 203.0.113.254
+set routing-options static route 10.10.0.0/16 next-hop 192.168.1.254
